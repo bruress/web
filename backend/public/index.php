@@ -4,14 +4,22 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use App\Database;
+use App\Http\RootController;
+use App\Http\Router;
 use App\Log;
-use App\Models\User;
 
 $startedAt = microtime(true);
 $status = 200;
 try {
     Database::boot();
-    $payload = ['service' => 'kanban-api', 'users_count' => User::query()->count()];
+    $router = new Router();
+    $router->add('GET', '/', new RootController());
+    $result = $router->dispatch(
+        (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'),
+        (string) (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/'),
+    );
+    $status = $result['status'];
+    $payload = $result['body'];
 } catch (Throwable $exception) {
     $status = 500;
     $payload = ['message' => 'Internal server error'];

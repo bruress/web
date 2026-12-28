@@ -8,7 +8,7 @@ export
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help init build up down ps logs clean composer config-init migrate sh psql \
+.PHONY: help init build up down ps logs clean composer config-init migrate sessions-clean sh psql \
 	mon-up mon-down mon-ps mon-check mon-reload pg-monitoring \
 	logs-up logs-down \
 	demo-db-down demo-db-up demo-load demo-errors demo-slow
@@ -43,6 +43,7 @@ help:
 	@echo "make composer  — composer install внутри php-контейнера"
 	@echo "make config-init — записать зашифрованный пароль БД в локальный конфиг"
 	@echo "make migrate   — применить миграции Eloquent"
+	@echo "make sessions-clean — немедленно удалить просроченные сессии"
 	@echo "make sh        — shell в php-контейнере"
 	@echo "make psql      — консоль psql к postgres"
 	@echo ""
@@ -111,6 +112,9 @@ config-init:
 
 migrate:
 	docker compose exec -u www-data php php bin/migrate.php
+
+sessions-clean:
+	docker compose exec -u www-data php php bin/cleanup-sessions.php
 
 sh:
 	docker compose exec php sh

@@ -88,5 +88,19 @@ services:
       start_period: 10s
     restart: unless-stopped
 
+  cron:
+    image: ${DOCKERHUB_NAMESPACE}/devops-course-php:${IMAGE_TAG}
+    entrypoint: ["/usr/local/bin/kanban-cron-entrypoint"]
+    volumes:
+      - ./backend:/var/www/html:ro
+      - ./docker/php/php.ini:/usr/local/etc/php/conf.d/zz-custom.ini:ro
+    environment:
+      APP_ENV: ${APP_ENV:-dev}
+      APP_KEY: ${APP_KEY}
+    depends_on:
+      php:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   pgdata:
