@@ -218,3 +218,129 @@ button {
   margin-top: 12px;
   color: #44546f;
 }
+.boards-heading {
+  margin-bottom: 24px;
+}
+.boards-heading p {
+  margin: 0 0 7px;
+  color: #6b778c;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.boards-heading h1 {
+  margin: 0;
+}
+.boards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 16px;
+}
+.boards-empty {
+  grid-column: 1 / -1;
+  padding: 18px 0;
+}
+.board-tile,
+.new-board-tile {
+  min-height: 120px;
+  border-radius: 4px;
+  padding: 13px;
+}
+.board-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(135deg, #7d8acb, #5db2de);
+  color: #fff;
+  box-shadow: 0 2px 6px #172b4d18;
+}
+.board-tile-1 {
+  background: linear-gradient(135deg, #437d9e, #46b7b0);
+}
+.board-tile-2 {
+  background: linear-gradient(135deg, #8b75ad, #c08cc1);
+}
+.board-tile-3 {
+  background: linear-gradient(135deg, #586b9b, #9fc2e8);
+}
+.board-tile-title {
+  display: block;
+  min-height: 58px;
+  color: #fff;
+  text-decoration: none;
+  font-size: 17px;
+  font-weight: 700;
+}
+.board-tile-title:hover {
+  text-decoration: underline;
+}
+.board-tile-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.board-tile-actions button {
+  min-width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 3px;
+  background: #ffffff2f;
+  color: #fff;
+  font-size: 18px;
+}
+.board-tile-actions button:hover {
+  background: #ffffff5d;
+}
+.board-tile-edit {
+  display: grid;
+  gap: 8px;
+}
+.board-tile-edit input {
+  width: 100%;
+  padding: 7px;
+  border: 1px solid #fff;
+  border-radius: 3px;
+}
+.board-tile-edit div {
+  display: flex;
+  gap: 7px;
+}
+.board-tile-edit button,
+.new-board-tile button {
+  border: 0;
+  border-radius: 3px;
+  padding: 6px 9px;
+  background: #0c66e4;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.board-tile-edit button + button {
+  background: #ffffff36;
+}
+.new-board-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background: #e9ebf0;
+}
+.new-board-tile label {
+  font-size: 14px;
+  font-weight: 700;
+}
+.new-board-tile input {
+  width: 100%;
+  border: 1px solid #c1c7d0;
+  border-radius: 3px;
+  padding: 8px;
+  background: #fff;
+  font-size: 13px;
+}
+.new-board-tile button {
+  align-self: flex-start;
+}
+.new-board-tile button:disabled {
+  opacity: 0.55;
+}
