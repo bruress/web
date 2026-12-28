@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Config\Config;
 use Illuminate\Database\Capsule\Manager as Capsule;
 use PDO;
-use RuntimeException;
 
 final class Database
 {
@@ -17,14 +17,15 @@ final class Database
             return self::$capsule;
         }
 
+        $config = Config::boot();
         $capsule = new Capsule();
         $capsule->addConnection([
             'driver' => 'pgsql',
-            'host' => self::requiredEnv('DB_HOST'),
-            'port' => self::requiredEnv('DB_PORT'),
-            'database' => self::requiredEnv('DB_NAME'),
-            'username' => self::requiredEnv('DB_USER'),
-            'password' => self::requiredEnv('DB_PASSWORD'),
+            'host' => $config->requireString('db.host'),
+            'port' => $config->requireString('db.port'),
+            'database' => $config->requireString('db.database'),
+            'username' => $config->requireString('db.username'),
+            'password' => $config->requireSecret('db.password'),
             'charset' => 'utf8',
             'prefix' => '',
         ]);
@@ -40,12 +41,4 @@ final class Database
         return self::boot()->getConnection()->getPdo();
     }
 
-    private static function requiredEnv(string $name): string
-    {
-        $value = getenv($name);
-        if (!is_string($value) || $value === '') {
-            throw new RuntimeException("Missing database setting: {$name}");
-        }
-        return $value;
-    }
 }

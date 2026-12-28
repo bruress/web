@@ -1,5 +1,6 @@
 .env
 backend/vendor/
+/backend/config/local.php
 /frontend/node_modules/
 /frontend/dist/
 /TASK.md

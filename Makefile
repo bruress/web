@@ -8,7 +8,7 @@ export
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help init build up down ps logs clean composer migrate sh psql \
+.PHONY: help init build up down ps logs clean composer config-init migrate sh psql \
 	mon-up mon-down mon-ps mon-check mon-reload pg-monitoring \
 	logs-up logs-down \
 	demo-db-down demo-db-up demo-load demo-errors demo-slow
@@ -41,6 +41,7 @@ help:
 	@echo "make logs      — логи всех сервисов (follow)"
 	@echo "make clean     — down -v: остановить всё и удалить volume'ы (данные БД и метрики будут потеряны)"
 	@echo "make composer  — composer install внутри php-контейнера"
+	@echo "make config-init — записать зашифрованный пароль БД в локальный конфиг"
 	@echo "make migrate   — применить миграции Eloquent"
 	@echo "make sh        — shell в php-контейнере"
 	@echo "make psql      — консоль psql к postgres"
@@ -76,6 +77,8 @@ init:
 		CURRENT_GID=$$(id -g); \
 		sed -i.bak "s/^UID=.*/UID=$$CURRENT_UID/" .env; \
 		sed -i.bak "s/^GID=.*/GID=$$CURRENT_GID/" .env; \
+		sed -i.bak "s/^POSTGRES_PASSWORD=__GENERATE__/POSTGRES_PASSWORD=$$(openssl rand -hex 24)/" .env; \
+		sed -i.bak "s/^APP_KEY=__GENERATE__/APP_KEY=$$(openssl rand -hex 32)/" .env; \
 		rm -f .env.bak; \
 		echo ".env создан (UID=$$CURRENT_UID, GID=$$CURRENT_GID)"; \
 	fi
@@ -102,6 +105,9 @@ clean:
 # владельца из UID/GID, заданных при `make init`, а не root
 composer:
 	docker compose exec -u www-data php composer install
+
+config-init:
+	docker compose exec -u www-data php php bin/config.php init-db
 
 migrate:
 	docker compose exec -u www-data php php bin/migrate.php
