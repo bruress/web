@@ -6,6 +6,7 @@ require __DIR__ . '/../vendor/autoload.php';
 use App\Database;
 use App\Http\AuthController;
 use App\Http\BoardController;
+use App\Http\CardController;
 use App\Http\ColumnController;
 use App\Http\HttpException;
 use App\Http\Request;
@@ -27,6 +28,7 @@ try {
     $sessions = new Auth($store);
     $boards = new BoardController($sessions);
     $columns = new ColumnController($sessions);
+    $cards = new CardController($sessions);
     $router->add('GET', '/', [$root, 'index']);
     $router->add('POST', '/api/auth/register', [$auth, 'register']);
     $router->add('POST', '/api/auth/login', [$auth, 'login']);
@@ -43,6 +45,11 @@ try {
     $router->add('PATCH', '/api/boards/{boardId}/columns/{columnId}', [$columns, 'update']);
     $router->add('DELETE', '/api/boards/{boardId}/columns/{columnId}', [$columns, 'delete']);
     $router->add('POST', '/api/boards/{boardId}/columns/{columnId}/move', [$columns, 'move']);
+    $router->add('GET', '/api/boards/{boardId}/cards', [$cards, 'list']);
+    $router->add('POST', '/api/boards/{boardId}/cards', [$cards, 'create']);
+    $router->add('GET', '/api/boards/{boardId}/cards/{cardId}', [$cards, 'show']);
+    $router->add('PATCH', '/api/boards/{boardId}/cards/{cardId}', [$cards, 'update']);
+    $router->add('DELETE', '/api/boards/{boardId}/cards/{cardId}', [$cards, 'delete']);
     $response = $router->dispatch($request);
 } catch (HttpException $exception) {
     $response = new Response($exception->status, $exception->body);
