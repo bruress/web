@@ -1,6 +1,7 @@
 .env
 backend/vendor/
 /backend/config/local.php
+/backend/.phpunit.result.cache
 /frontend/node_modules/
 /frontend/dist/
 /TASK.md
