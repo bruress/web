@@ -8,7 +8,7 @@ export
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help init build up down ps logs clean composer sh psql \
+.PHONY: help init build up down ps logs clean composer migrate sh psql \
 	mon-up mon-down mon-ps mon-check mon-reload pg-monitoring \
 	logs-up logs-down \
 	demo-db-down demo-db-up demo-load demo-errors demo-slow
@@ -41,6 +41,7 @@ help:
 	@echo "make logs      — логи всех сервисов (follow)"
 	@echo "make clean     — down -v: остановить всё и удалить volume'ы (данные БД и метрики будут потеряны)"
 	@echo "make composer  — composer install внутри php-контейнера"
+	@echo "make migrate   — применить миграции Eloquent"
 	@echo "make sh        — shell в php-контейнере"
 	@echo "make psql      — консоль psql к postgres"
 	@echo ""
@@ -64,7 +65,7 @@ help:
 	@echo "make demo-slow    — медленные запросы к БД: latency, slow-log, pg_stat_statements (~4 мин)"
 
 # Создаёт .env из примера и подставляет реальные UID/GID текущего пользователя,
-# чтобы файлы, которые php-fpm пишет в bind mount (например app/vendor), на Linux-хосте
+# чтобы файлы, которые php-fpm пишет в bind mount (например backend/vendor), на Linux-хосте
 # принадлежали не root/произвольному системному uid, а текущему пользователю
 init:
 	@if [ -f .env ]; then \
@@ -101,6 +102,9 @@ clean:
 # владельца из UID/GID, заданных при `make init`, а не root
 composer:
 	docker compose exec -u www-data php composer install
+
+migrate:
+	docker compose exec -u www-data php php bin/migrate.php
 
 sh:
 	docker compose exec php sh

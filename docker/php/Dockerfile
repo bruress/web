@@ -38,12 +38,12 @@ RUN pecl install apcu-5.1.28 \
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # www-data получает UID/GID хоста: файлы, которые php-fpm создаёт в volume
-# (например app/vendor через composer), на хосте будут принадлежать
+# (например backend/vendor через composer), на хосте будут принадлежать
 # текущему пользователю, а не случайному системному uid из образа.
 # -o (non-unique) нужен, потому что хостовый GID часто уже занят другой системной
 # группой в образе (например GID 20 — staff на macOS, а в Debian это уже dialout)
 RUN groupmod -o -g "${GID}" www-data \
     && usermod -o -u "${UID}" -g "${GID}" www-data
 
-# Код не копируем — он приезжает bind mount'ом из ./app в compose.yaml
+# Код не копируем — он приезжает bind mount'ом из ./backend в compose.yaml
 WORKDIR /var/www/html

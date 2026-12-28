@@ -1,4 +1,8 @@
-# Учебное окружение: nginx + php-fpm + PostgreSQL
+# Канбан-приложение: учебная основа
+
+Проект развивается по заданиям курса: backend расположен в `backend/`, frontend — в `frontend/`. Исходное Docker-окружение и стек мониторинга взяты из учебного репозитория `romicharroyo/local_zoo_for_vyatgu`.
+
+Первый этап добавляет Eloquent, Monolog, мигратор и таблицу пользователей. После установки PHP-зависимостей примените миграции командой `make migrate`. Сейчас `GET /` возвращает JSON со статусом API и числом пользователей; остальные возможности будут добавляться последовательными коммитами.
 
 Простой стек для практики Docker Compose: nginx как веб-сервер и
 реверс-прокси к php-fpm 8.5 (чистый PHP, без фреймворков), PostgreSQL 18
@@ -14,7 +18,7 @@ make init && make up && make composer
   текущего пользователя (нужно, чтобы файлы, которые пишет php-контейнер,
   на хосте принадлежали вам, а не root).
 - `make up` собирает (если ещё не собраны) и поднимает контейнеры.
-- `make composer` ставит зависимости приложения в `app/vendor/`.
+- `make composer` ставит зависимости приложения в `backend/vendor/`.
 
 После этого:
 
@@ -30,8 +34,8 @@ make init && make up && make composer
 
 ## Когда пересобирать, а когда достаточно F5 или restart
 
-- **Правки в `app/`** (PHP-код) — видны сразу, без пересборки и рестарта.
-  `./app` смонтирован в контейнеры как volume, а opcache в dev-конфиге
+- **Правки в `backend/`** (PHP-код) — видны сразу, без пересборки и рестарта.
+  `./backend` смонтирован в контейнеры как volume, а opcache в dev-конфиге
   (`opcache.validate_timestamps = 1`, `opcache.revalidate_freq = 0`)
   проверяет изменения файла на каждый запрос. Просто обновите страницу.
 - **Правки в конфигах** (`docker/nginx/conf.d/*.conf`, `php.ini`, `www.conf`,
@@ -41,7 +45,7 @@ make init && make up && make composer
 - **После обновления репозитория** (например, переключения на тег
   `monitoring-step-3`, где в образ php добавлен APCu) — тоже `make build`,
   `make up`, `make composer`.
-- **Правки в `Dockerfile` или `app/composer.json`** (новое системное
+- **Правки в `Dockerfile` или `backend/composer.json`** (новое системное
   расширение PHP, системный пакет, PHP-зависимость) — нужен `make build`,
   затем `make up` (и `make composer`, если менялся `composer.json`).
 
@@ -184,7 +188,7 @@ Datasource и дашборды подключаются через provisioning 
 ### Метрики приложения
 
 Под мониторингом php получает `APP_METRICS_ENABLED=1` и `auto_prepend_file`
-(`docker/php/monitoring.ini`): файл `app/instrumentation/prepend.php`
+(`docker/php/monitoring.ini`): файл `backend/instrumentation/prepend.php`
 выполняется перед каждым скриптом и в конце запроса пишет в APCu
 `http_requests_total{method,route,status}` и гистограмму
 `http_request_duration_seconds{method,route}`. Бизнес-метрика
@@ -394,7 +398,7 @@ OpenTelemetry (SDK в приложении + OpenTelemetry Collector) и хра�
 Dockerfile php пересоздаёт `www-data` с этими же ID (`groupmod`/`usermod -o`,
 флаг `-o` — потому что нужный GID нередко уже занят какой-то системной группой
 в образе, например `dialout`). За счёт этого владелец файлов, которые
-php-fpm пишет в bind mount (`app/vendor` и т.п.), на хосте совпадает с вами,
+php-fpm пишет в bind mount (`backend/vendor` и т.п.), на хосте совпадает с вами,
 а не с root — проверено на Linux, macOS и Windows/WSL2.
 
 - **Linux** — работает «из коробки»: bind mount напрямую транслирует UID/GID
@@ -417,7 +421,7 @@ php-fpm пишет в bind mount (`app/vendor` и т.п.), на хосте со�
 ## Структура
 
 ```
-app/            — код приложения (PSR-4 автозагрузка App\ → src/)
+backend/            — код приложения (PSR-4 автозагрузка App\ → src/)
 docker/nginx/   — Dockerfile + конфиг nginx
 docker/php/     — Dockerfile + php.ini + пул php-fpm (www.conf)
 docker/postgres/— Dockerfile + postgresql.conf + init-скрипты
