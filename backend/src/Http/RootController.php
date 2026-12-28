@@ -7,8 +7,8 @@ use App\Models\User;
 
 final class RootController extends Controller
 {
-    public function handle(array $parameters): array
+    public function index(Request $request): Response
     {
-        return ['service' => 'kanban-api', 'users_count' => User::query()->count()];
+        return new Response(200, ['service' => 'kanban-api', 'users_count' => User::query()->count()]);
     }
 }

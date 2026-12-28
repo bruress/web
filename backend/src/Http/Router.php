@@ -5,10 +5,10 @@ namespace App\Http;
 
 final class Router
 {
-    /** @var list<array{method: string, pattern: string, controller: Controller}> */
+    /** @var list<array{method: string, pattern: string, action: callable}> */
     private array $routes = [];
 
-    public function add(string $method, string $path, Controller $controller): void
+    public function add(string $method, string $path, callable $action): void
     {
         $parts = trim($path, '/');
         $segments = $parts === '' ? [] : explode('/', $parts);
@@ -21,13 +21,13 @@ final class Router
             }
         }
         $pattern = '~^/' . implode('/', $regex) . '$~D';
-        $this->routes[] = ['method' => strtoupper($method), 'pattern' => $pattern, 'controller' => $controller];
+        $this->routes[] = ['method' => strtoupper($method), 'pattern' => $pattern, 'action' => $action];
     }
 
-    /** @return array{status: int, body: array} */
-    public function dispatch(string $method, string $path): array
+    public function dispatch(Request $request): Response
     {
-        $method = strtoupper($method);
+        $method = $request->method;
+        $path = $request->path;
         $pathExists = false;
         foreach ($this->routes as $route) {
             if (preg_match($route['pattern'], $path, $matches) !== 1) {
@@ -38,10 +38,10 @@ final class Router
                 continue;
             }
             $parameters = array_filter($matches, static fn (int|string $key): bool => is_string($key), ARRAY_FILTER_USE_KEY);
-            return ['status' => 200, 'body' => $route['controller']->handle($parameters)];
+            return ($route['action'])($request->withParameters($parameters));
         }
         return $pathExists
-            ? ['status' => 405, 'body' => ['message' => 'Method not allowed']]
-            : ['status' => 404, 'body' => ['message' => 'Not found']];
+            ? new Response(405, ['message' => 'Method not allowed'])
+            : new Response(404, ['message' => 'Not found']);
     }
 }

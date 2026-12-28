@@ -5,6 +5,8 @@ namespace App\Http;
 
 abstract class Controller
 {
-    /** @param array<string, string> $parameters */
-    abstract public function handle(array $parameters): array;
+    final protected function execute(ActionRequest $request): Response
+    {
+        return $request->run();
+    }
 }
