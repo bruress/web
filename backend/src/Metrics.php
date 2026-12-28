@@ -56,6 +56,19 @@ final class Metrics
         });
     }
 
+    /** Ограниченные метки: имена провайдера и операции задаёт код, outcome — фиксированный набор. */
+    public static function outboundRequest(string $provider, string $operation, string $outcome, float $duration): void
+    {
+        self::safely(static function () use ($provider, $operation, $outcome, $duration): void {
+            $registry = self::registry();
+            $labels = [$provider, $operation, $outcome];
+            $registry->getOrRegisterCounter('app', 'outbound_http_requests_total', 'Количество внешних HTTP запросов', ['provider', 'operation', 'outcome'])
+                ->inc($labels);
+            $registry->getOrRegisterHistogram('app', 'outbound_http_duration_seconds', 'Длительность внешних HTTP запросов', ['provider', 'operation'],
+                [0.05, 0.1, 0.25, 0.5, 1, 2, 5])->observe($duration, [$provider, $operation]);
+        });
+    }
+
     /**
      * Метрики не должны ломать приложение: если хранилище недоступно или переполнено,
      * запрос пользователя всё равно должен отработать — теряем только точку на графике.

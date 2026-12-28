@@ -26,4 +26,10 @@ final class HttpTest extends TestCase
         self::assertSame('[redacted]', $response->safeBody()['nested']['password']);
         self::assertSame('Visible', $response->safeBody()['title']);
     }
+
+    public function testRouteParametersPreserveQueryParameters(): void
+    {
+        $request = new Request('GET', '/api/weather', [], [], [], [], ['city' => 'Киров']);
+        self::assertSame('Киров', $request->withParameters(['id' => '1'])->query['city']);
+    }
 }

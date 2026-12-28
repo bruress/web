@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { boardApi, type Board } from '../../../entities/board'
 import { useAuth } from '../../../entities/session'
-import { ApiError } from '../../../shared/api'
+import { ApiError, weatherApi, type Weather } from '../../../shared/api'
 
 export function BoardsPage() {
   const { user, logout } = useAuth()
@@ -14,6 +14,10 @@ export function BoardsPage() {
   const [title, setTitle] = useState('')
   const [editingId, setEditingId] = useState<number | null>(null)
   const [editTitle, setEditTitle] = useState('')
+  const [city, setCity] = useState('Киров')
+  const [weather, setWeather] = useState<Weather | null>(null)
+  const [weatherLoading, setWeatherLoading] = useState(false)
+  const [weatherError, setWeatherError] = useState('')
 
   useEffect(() => {
     let active = true
@@ -111,6 +115,25 @@ export function BoardsPage() {
     }
   }
 
+  async function loadWeather(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (city.trim().length < 2) return
+    setWeatherLoading(true)
+    setWeatherError('')
+    setWeather(null)
+    try {
+      setWeather(await weatherApi.current(city.trim()))
+    } catch (reason) {
+      setWeatherError(
+        reason instanceof ApiError && reason.status === 404
+          ? 'Город не найден'
+          : 'Не удалось получить прогноз погоды',
+      )
+    } finally {
+      setWeatherLoading(false)
+    }
+  }
+
   return (
     <main className="workspace-screen">
       <header className="workspace-header">
@@ -135,6 +158,35 @@ export function BoardsPage() {
             <h1>Ваши доски</h1>
           </div>
         </div>
+        <section className="weather-widget" aria-label="Погода">
+          <form onSubmit={loadWeather}>
+            <label htmlFor="weather-city">Погода в городе</label>
+            <input
+              id="weather-city"
+              value={city}
+              onChange={(event) => setCity(event.target.value)}
+              minLength={2}
+              maxLength={80}
+              required
+            />
+            <button
+              type="submit"
+              disabled={weatherLoading || city.trim().length < 2}
+            >
+              {weatherLoading ? 'Загрузка…' : 'Показать'}
+            </button>
+          </form>
+          {weatherError && <p role="alert">{weatherError}</p>}
+          {weather && (
+            <p className="weather-result">
+              <strong>
+                {weather.city}, {weather.country}
+              </strong>
+              <span>{weather.temperature_c.toFixed(1)} °C</span>
+              <span>Влажность {weather.humidity_percent}%</span>
+            </p>
+          )}
+        </section>
         {error && (
           <p role="alert" className="workspace-error">
             {error}

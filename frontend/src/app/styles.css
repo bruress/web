@@ -232,6 +232,49 @@ button {
 .boards-heading h1 {
   margin: 0;
 }
+.weather-widget {
+  margin-bottom: 24px;
+  border: 1px solid #dfe1e6;
+  border-radius: 6px;
+  padding: 14px 16px;
+  background: #fff;
+  box-shadow: 0 2px 6px #172b4d10;
+}
+.weather-widget form,
+.weather-result {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.weather-widget label {
+  font-size: 13px;
+  font-weight: 700;
+}
+.weather-widget input {
+  width: min(220px, 100%);
+  border: 1px solid #c1c7d0;
+  border-radius: 4px;
+  padding: 7px 9px;
+}
+.weather-widget button {
+  border: 0;
+  border-radius: 4px;
+  padding: 8px 12px;
+  background: #0c66e4;
+  color: #fff;
+}
+.weather-widget button:disabled {
+  opacity: 0.6;
+}
+.workspace-content .weather-result {
+  margin: 12px 0 0;
+  color: #172b4d;
+}
+.weather-result span {
+  padding-left: 10px;
+  border-left: 1px solid #dfe1e6;
+}
 .boards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));

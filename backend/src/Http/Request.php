@@ -12,6 +12,7 @@ final class Request
      *  @param array<string, string> $parameters
      *  @param array<string, string> $cookies
      *  @param array<string, string> $headers
+     *  @param array<string, mixed> $query
      */
     public function __construct(
         public readonly string $method,
@@ -20,6 +21,7 @@ final class Request
         public readonly array $parameters = [],
         public readonly array $cookies = [],
         public readonly array $headers = [],
+        public readonly array $query = [],
     ) {
     }
 
@@ -50,13 +52,14 @@ final class Request
             [],
             array_map('strval', $_COOKIE),
             $headers,
+            $_GET,
         );
     }
 
     /** @param array<string, string> $parameters */
     public function withParameters(array $parameters): self
     {
-        return new self($this->method, $this->path, $this->body, $parameters, $this->cookies, $this->headers);
+        return new self($this->method, $this->path, $this->body, $parameters, $this->cookies, $this->headers, $this->query);
     }
 
     public function header(string $name): ?string

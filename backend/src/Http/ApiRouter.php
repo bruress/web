@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Http;
 
+use App\External\CurlHttpClient;
+use App\External\WeatherProvider;
 use App\Session\Auth;
 use App\Session\Store;
 
@@ -18,6 +20,7 @@ final class ApiRouter
         $boards = new BoardController($sessions);
         $columns = new ColumnController($sessions);
         $cards = new CardController($sessions);
+        $weather = new WeatherController($sessions, new WeatherProvider(new CurlHttpClient()));
         $router->add('GET', '/', [$root, 'index']);
         $router->add('POST', '/api/auth/register', [$auth, 'register']);
         $router->add('POST', '/api/auth/login', [$auth, 'login']);
@@ -39,6 +42,7 @@ final class ApiRouter
         $router->add('GET', '/api/boards/{boardId}/cards/{cardId}', [$cards, 'show']);
         $router->add('PATCH', '/api/boards/{boardId}/cards/{cardId}', [$cards, 'update']);
         $router->add('DELETE', '/api/boards/{boardId}/cards/{cardId}', [$cards, 'delete']);
+        $router->add('GET', '/api/weather', [$weather, 'current']);
         return $router;
     }
 }

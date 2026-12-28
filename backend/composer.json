@@ -7,6 +7,7 @@
         "ext-pdo_pgsql": "*",
         "ext-apcu": "*",
         "ext-openssl": "*",
+        "ext-curl": "*",
         "promphp/prometheus_client_php": "^2.15",
         "illuminate/database": "^13.48",
         "monolog/monolog": "^3.14"

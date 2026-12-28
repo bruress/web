@@ -171,4 +171,49 @@ describe('SPA authentication and board forms', () => {
     expect(screen.getByText('Ready')).toBeTruthy()
     expect(card.labels).toHaveLength(1)
   })
+
+  it('loads weather on demand and shows a provider error', async () => {
+    let fails = false
+    const fetchMock = vi.fn((path: string) => {
+      if (path === '/api/users/me')
+        return Promise.resolve(
+          json({
+            user: { id: 1, name: 'User', email: 'u@example.test' },
+            csrf_token: 'csrf',
+          }),
+        )
+      if (path === '/api/boards') return Promise.resolve(json({ boards: [] }))
+      if (path === '/api/weather?city=%D0%9A%D0%B8%D1%80%D0%BE%D0%B2') {
+        return Promise.resolve(
+          fails
+            ? json({ message: 'Weather service unavailable' }, 502)
+            : json({
+                weather: {
+                  city: 'Киров',
+                  country: 'Россия',
+                  temperature_c: 3.2,
+                  humidity_percent: 70,
+                  weather_code: 3,
+                  observed_at: '2026-12-28T15:00',
+                },
+              }),
+        )
+      }
+      throw new Error(`Unexpected ${path}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <MemoryRouter initialEntries={['/boards']}>
+        <App />
+      </MemoryRouter>,
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Показать' }))
+    expect(await screen.findByText('3.2 °C')).toBeTruthy()
+    fails = true
+    fireEvent.click(screen.getByRole('button', { name: 'Показать' }))
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      'Не удалось получить прогноз погоды',
+    )
+  })
 })
