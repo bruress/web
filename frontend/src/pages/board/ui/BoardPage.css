@@ -73,12 +73,34 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   color: #ffffffcf;
   font:
     italic 700 clamp(13px, 1.8vw, 23px) Georgia,
     serif;
   letter-spacing: -0.8px;
   text-shadow: 0 1px 2px #172b4d50;
+}
+.trello-wordmark-icon {
+  display: inline-flex;
+  justify-content: space-evenly;
+  align-items: flex-start;
+  width: 0.9em;
+  height: 0.8em;
+  padding: 0.12em;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+.trello-wordmark-icon i {
+  width: 0.24em;
+  height: 0.52em;
+  border-radius: 1px;
+  background: currentColor;
+}
+.trello-wordmark-icon i + i {
+  height: 0.36em;
 }
 .trello-avatar {
   width: clamp(16px, 2.2vw, 29px);
@@ -148,6 +170,10 @@
 }
 .trello-private {
   font-weight: 600;
+}
+.trello-invite {
+  opacity: 0.7;
+  cursor: default;
 }
 .trello-board-avatar {
   border-color: #ffffff80;
@@ -309,12 +335,77 @@
   margin-top: 3px;
   white-space: pre-wrap;
 }
+.trello-card-labels,
+.trello-label-editor-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-bottom: 3px;
+}
+.trello-label {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 10px;
+  padding: 0 3px;
+  border-radius: 2px;
+  color: #fff;
+  font-size: 0.82em;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.trello-label-green {
+  background: #61bd4f;
+}
+.trello-label-yellow {
+  background: #f2d600;
+  color: #453b00;
+}
+.trello-label-orange {
+  background: #ff9f1a;
+}
+.trello-label-red {
+  background: #eb5a46;
+}
+.trello-label-purple {
+  background: #c377e0;
+}
+.trello-label-blue {
+  background: #0079bf;
+}
+.trello-label-cyan {
+  background: #00c2e0;
+}
+.trello-label-pink {
+  background: #ff78cb;
+}
 .trello-card-meta {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 3px;
   margin-top: 4px;
   color: #7a869a;
   font-size: 0.85em;
   line-height: 1;
+}
+.trello-due-badge {
+  padding: 2px 3px;
+  border-radius: 2px;
+  background: #efc9c4;
+  color: #713e3a;
+}
+.trello-card-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: clamp(13px, 1.8vw, 23px);
+  height: clamp(13px, 1.8vw, 23px);
+  margin-left: auto;
+  border-radius: 50%;
+  background: #deb5a2;
+  color: #442d3a;
+  font-size: 0.85em;
+  font-weight: 700;
 }
 .trello-add-card {
   width: 100%;
@@ -480,6 +571,57 @@
   font-size: 14px;
   font-weight: 400;
 }
+.trello-label-editor {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.trello-label-editor legend {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.trello-label-editor-list {
+  gap: 5px;
+  min-height: 18px;
+  margin-bottom: 8px;
+}
+.trello-label-editor-list .trello-label {
+  gap: 5px;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+.trello-label-editor-list .trello-label button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.trello-label-editor-add {
+  display: flex;
+  gap: 6px;
+}
+.trello-label-editor-add input {
+  flex: 1;
+  min-width: 0;
+}
+.trello-label-editor-add select {
+  width: 96px;
+}
+.trello-label-editor-add button {
+  border: 0;
+  border-radius: 3px;
+  padding: 6px 9px;
+  background: #0c66e4;
+  color: #fff;
+  cursor: pointer;
+}
+.trello-label-editor-add button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 .trello-modal-actions {
   display: flex;
   justify-content: space-between;
@@ -502,7 +644,9 @@
 
 @media (max-width: 540px) {
   .trello-nav-search,
-  .trello-private {
+  .trello-private,
+  .trello-workspace,
+  .trello-invite {
     display: none;
   }
   .trello-board-title {

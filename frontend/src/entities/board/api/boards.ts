@@ -18,7 +18,17 @@ export interface Card {
   column_id: number
   title: string
   content: string | null
+  labels: CardLabel[]
+  due_date: string | null
   position: number
+}
+
+export type LabelColor =
+  'green' | 'yellow' | 'orange' | 'red' | 'purple' | 'blue' | 'cyan' | 'pink'
+
+export interface CardLabel {
+  text: string
+  color: LabelColor
 }
 
 export const boardApi = {
@@ -111,7 +121,13 @@ export const boardApi = {
   async updateCard(
     boardId: number,
     cardId: number,
-    changes: { title?: string; content?: string | null; column_id?: number },
+    changes: {
+      title?: string
+      content?: string | null
+      column_id?: number
+      labels?: CardLabel[]
+      due_date?: string | null
+    },
   ): Promise<Card> {
     return (
       await request<{ card: Card }>(`/api/boards/${boardId}/cards/${cardId}`, {

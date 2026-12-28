@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Http\Validators\Content;
+use App\Http\Validators\DueDate;
+use App\Http\Validators\Labels;
 use App\Http\Validators\PositiveInteger;
 use App\Models\Board;
 use App\Models\BoardColumn;
@@ -39,6 +41,8 @@ final class CardController extends AuthorizedController
                 'column_id' => $columnId,
                 'name' => $this->title($request),
                 'content' => $content,
+                'labels' => $this->labels($request),
+                'due_date' => $this->dueDate($request),
                 'position' => (int) Card::query()->where('column_id', $columnId)->max('position') + 1,
             ]);
             return new Response(201, ['card' => self::format($card)]);
@@ -58,7 +62,7 @@ final class CardController extends AuthorizedController
         return $this->withUser($request, true, function (Context $context) use ($request): Response {
             $board = $this->board($context, $this->id($request, 'boardId'), true);
             $card = $this->card($board, $this->id($request, 'cardId'));
-            if (!array_intersect(['title', 'content', 'column_id'], array_keys($request->body))) {
+            if (!array_intersect(['title', 'content', 'column_id', 'labels', 'due_date'], array_keys($request->body))) {
                 throw new HttpException(422, ['message' => 'Validation failed', 'errors' => ['body' => 'No supported fields provided']]);
             }
             if (array_key_exists('title', $request->body)) {
@@ -66,6 +70,12 @@ final class CardController extends AuthorizedController
             }
             if (array_key_exists('content', $request->body)) {
                 $card->content = $this->content($request);
+            }
+            if (array_key_exists('labels', $request->body)) {
+                $card->labels = $this->labels($request);
+            }
+            if (array_key_exists('due_date', $request->body)) {
+                $card->due_date = $this->dueDate($request);
             }
             $moved = false;
             if (array_key_exists('column_id', $request->body)) {
@@ -137,6 +147,26 @@ final class CardController extends AuthorizedController
         return $value;
     }
 
+    private function labels(Request $request): array
+    {
+        $value = $request->body['labels'] ?? [];
+        $error = (new Labels())->error($value);
+        if ($error !== null) {
+            throw new HttpException(422, ['message' => 'Validation failed', 'errors' => ['labels' => $error]]);
+        }
+        return $value;
+    }
+
+    private function dueDate(Request $request): ?string
+    {
+        $value = $request->body['due_date'] ?? null;
+        $error = (new DueDate())->error($value);
+        if ($error !== null) {
+            throw new HttpException(422, ['message' => 'Validation failed', 'errors' => ['due_date' => $error]]);
+        }
+        return $value;
+    }
+
     private function closeGap(int $columnId, int $oldPosition): void
     {
         foreach (Card::query()->where('column_id', $columnId)->where('position', '>', $oldPosition)->orderBy('position')->get() as $remaining) {
@@ -153,6 +183,8 @@ final class CardController extends AuthorizedController
             'column_id' => (int) $card->column_id,
             'title' => $card->name,
             'content' => $card->content,
+            'labels' => $card->labels ?? [],
+            'due_date' => $card->due_date,
             'position' => (int) $card->position,
         ];
     }

@@ -9,7 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 final class Card extends Model
 {
     protected $table = 'cards';
-    protected $fillable = ['board_id', 'column_id', 'name', 'content', 'position'];
+    protected $fillable = ['board_id', 'column_id', 'name', 'content', 'position', 'labels', 'due_date'];
+    protected $casts = ['labels' => 'array'];
 
     public function board(): BelongsTo
     {

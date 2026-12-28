@@ -5,10 +5,31 @@ import {
   type Board,
   type BoardColumn,
   type Card,
+  type CardLabel,
+  type LabelColor,
 } from '../../../entities/board'
 import { useAuth } from '../../../entities/session'
 import { ApiError } from '../../../shared/api'
 import './BoardPage.css'
+
+const labelColors: LabelColor[] = [
+  'green',
+  'yellow',
+  'orange',
+  'red',
+  'purple',
+  'blue',
+  'cyan',
+  'pink',
+]
+
+function displayDate(value: string): string {
+  return new Date(`${value}T00:00:00Z`).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  })
+}
 
 export function BoardPage() {
   const { boardId: parameter } = useParams()
@@ -35,6 +56,10 @@ export function BoardPage() {
   const [cardTitle, setCardTitle] = useState('')
   const [cardContent, setCardContent] = useState('')
   const [cardColumnId, setCardColumnId] = useState(0)
+  const [cardLabels, setCardLabels] = useState<CardLabel[]>([])
+  const [cardDueDate, setCardDueDate] = useState('')
+  const [labelText, setLabelText] = useState('')
+  const [labelColor, setLabelColor] = useState<LabelColor>('cyan')
 
   useEffect(() => {
     let active = true
@@ -183,6 +208,18 @@ export function BoardPage() {
     setCardTitle(card.title)
     setCardContent(card.content ?? '')
     setCardColumnId(card.column_id)
+    setCardLabels(card.labels)
+    setCardDueDate(card.due_date ?? '')
+    setLabelText('')
+  }
+
+  function addLabel() {
+    if (!labelText.trim() || cardLabels.length >= 5) return
+    setCardLabels((current) => [
+      ...current,
+      { text: labelText.trim(), color: labelColor },
+    ])
+    setLabelText('')
   }
 
   async function saveCard(event: FormEvent<HTMLFormElement>) {
@@ -193,6 +230,8 @@ export function BoardPage() {
         title: cardTitle.trim(),
         content: cardContent.trim() || null,
         column_id: cardColumnId,
+        labels: cardLabels,
+        due_date: cardDueDate || null,
       })
       setCards(await boardApi.cards(boardId))
       setSelectedCard(null)
@@ -249,6 +288,10 @@ export function BoardPage() {
           </span>
         </div>
         <span className="trello-wordmark" aria-label="Trello">
+          <span className="trello-wordmark-icon" aria-hidden="true">
+            <i />
+            <i />
+          </span>
           Trello
         </span>
         <div className="trello-global-right">
@@ -299,12 +342,22 @@ export function BoardPage() {
             ☆
           </span>
           <span className="trello-toolbar-divider" />
-          <span className="trello-toolbar-item">▣</span>
+          <span className="trello-toolbar-item trello-workspace">
+            ▣ Мои доски
+          </span>
           <span className="trello-toolbar-item trello-private">♙ Private</span>
           <span className="trello-toolbar-divider" />
           <span className="trello-avatar trello-board-avatar">
             {user?.name.slice(0, 1).toUpperCase()}
           </span>
+          <button
+            type="button"
+            className="trello-invite"
+            disabled
+            title="Совместная работа пока недоступна"
+          >
+            Invite
+          </button>
         </div>
         <div className="trello-toolbar-right">
           <button type="button" onClick={() => setBoardMenu(!boardMenu)}>
@@ -436,6 +489,18 @@ export function BoardPage() {
                       onClick={() => openCard(card)}
                       aria-label={`Открыть карточку ${card.title}`}
                     >
+                      {card.labels.length > 0 && (
+                        <span className="trello-card-labels">
+                          {card.labels.map((label, labelIndex) => (
+                            <span
+                              key={`${label.text}-${labelIndex}`}
+                              className={`trello-label trello-label-${label.color}`}
+                            >
+                              {label.text}
+                            </span>
+                          ))}
+                        </span>
+                      )}
                       <span className="trello-card-title">{card.title}</span>
                       {card.content && (
                         <span className="trello-card-description">
@@ -443,7 +508,15 @@ export function BoardPage() {
                         </span>
                       )}
                       <span className="trello-card-meta" aria-hidden="true">
-                        ☰
+                        <span>☰</span>
+                        {card.due_date && (
+                          <span className="trello-due-badge">
+                            ▣ {displayDate(card.due_date)}
+                          </span>
+                        )}
+                        <span className="trello-card-avatar">
+                          {user?.name.slice(0, 1).toUpperCase()}
+                        </span>
                       </span>
                     </button>
                   ))}
@@ -577,6 +650,69 @@ export function BoardPage() {
                   ))}
                 </select>
               </label>
+              <label>
+                Срок исполнения
+                <input
+                  type="date"
+                  value={cardDueDate}
+                  onChange={(event) => setCardDueDate(event.target.value)}
+                />
+              </label>
+              <fieldset className="trello-label-editor">
+                <legend>Метки</legend>
+                <div className="trello-label-editor-list">
+                  {cardLabels.map((label, index) => (
+                    <span
+                      key={`${label.text}-${index}`}
+                      className={`trello-label trello-label-${label.color}`}
+                    >
+                      {label.text}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCardLabels((current) =>
+                            current.filter(
+                              (_, itemIndex) => itemIndex !== index,
+                            ),
+                          )
+                        }
+                        aria-label={`Удалить метку ${label.text}`}
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+                <div className="trello-label-editor-add">
+                  <input
+                    value={labelText}
+                    onChange={(event) => setLabelText(event.target.value)}
+                    maxLength={40}
+                    placeholder="Текст метки"
+                    aria-label="Текст новой метки"
+                  />
+                  <select
+                    value={labelColor}
+                    onChange={(event) =>
+                      setLabelColor(event.target.value as LabelColor)
+                    }
+                    aria-label="Цвет новой метки"
+                  >
+                    {labelColors.map((color) => (
+                      <option key={color} value={color}>
+                        {color}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={addLabel}
+                    disabled={!labelText.trim() || cardLabels.length >= 5}
+                  >
+                    Добавить
+                  </button>
+                </div>
+              </fieldset>
               <div className="trello-modal-actions">
                 <button type="submit" disabled={busy || !cardTitle.trim()}>
                   Сохранить
