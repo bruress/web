@@ -1,8 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { boardApi, type Board } from '../../../entities/board'
 import { useAuth } from '../../../entities/session'
 import { ApiError, weatherApi, type Weather } from '../../../shared/api'
+import { GlobalHeader } from '../../../shared/ui/GlobalHeader'
+import { Icon } from '../../../shared/ui/Icon'
 
 export function BoardsPage() {
   const { user, logout } = useAuth()
@@ -18,6 +20,11 @@ export function BoardsPage() {
   const [weather, setWeather] = useState<Weather | null>(null)
   const [weatherLoading, setWeatherLoading] = useState(false)
   const [weatherError, setWeatherError] = useState('')
+  const [search, setSearch] = useState('')
+  const newBoardInput = useRef<HTMLInputElement>(null)
+  const filteredBoards = boards.filter((board) =>
+    board.title.toLocaleLowerCase().includes(search.toLocaleLowerCase().trim()),
+  )
 
   useEffect(() => {
     let active = true
@@ -136,141 +143,170 @@ export function BoardsPage() {
 
   return (
     <main className="workspace-screen">
-      <header className="workspace-header">
-        <div className="workspace-logo">
-          <span className="auth-brand-mark" aria-hidden="true">
-            <i />
-            <i />
-          </span>
-          Kanban
-        </div>
-        <div className="workspace-user">
-          <span>{user?.name}</span>
-          <button type="button" onClick={signOut}>
-            Выйти
-          </button>
-        </div>
-      </header>
-      <section className="workspace-content">
-        <div className="boards-heading">
-          <div>
-            <p>Рабочее пространство</p>
-            <h1>Ваши доски</h1>
+      <GlobalHeader
+        search={search}
+        onSearchChange={setSearch}
+        onCreate={() => {
+          newBoardInput.current?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center',
+          })
+          newBoardInput.current?.focus()
+        }}
+        userName={user?.name}
+        onLogout={signOut}
+      />
+      <div className="workspace-layout">
+        <aside className="workspace-sidebar" aria-label="Навигация по доскам">
+          <div className="workspace-sidebar-title">
+            <Icon name="board" size={18} /> Рабочее пространство
           </div>
-        </div>
-        <section className="weather-widget" aria-label="Погода">
-          <form onSubmit={loadWeather}>
-            <label htmlFor="weather-city">Погода в городе</label>
-            <input
-              id="weather-city"
-              value={city}
-              onChange={(event) => setCity(event.target.value)}
-              minLength={2}
-              maxLength={80}
-              required
-            />
-            <button
-              type="submit"
-              disabled={weatherLoading || city.trim().length < 2}
-            >
-              {weatherLoading ? 'Загрузка…' : 'Показать'}
-            </button>
-          </form>
-          {weatherError && <p role="alert">{weatherError}</p>}
-          {weather && (
-            <p className="weather-result">
-              <strong>
-                {weather.city}, {weather.country}
-              </strong>
-              <span>{weather.temperature_c.toFixed(1)} °C</span>
-              <span>Влажность {weather.humidity_percent}%</span>
-            </p>
-          )}
-        </section>
-        {error && (
-          <p role="alert" className="workspace-error">
-            {error}
-          </p>
-        )}
-        <div className="boards-grid">
-          {loading && <p>Загружаем доски…</p>}
-          {!loading && boards.length === 0 && (
-            <p className="boards-empty">
-              Пока нет досок. Создайте первую, чтобы начать работу.
-            </p>
-          )}
-          {boards.map((board, index) => (
-            <article
+          <p className="workspace-sidebar-heading">Навигация</p>
+          <Link to="/boards" className="workspace-sidebar-link active">
+            <Icon name="grid" size={17} /> Все доски
+          </Link>
+          <p className="workspace-sidebar-heading">Мои доски</p>
+          {boards.map((board) => (
+            <Link
               key={board.id}
-              className={`board-tile board-tile-${index % 4}`}
+              to={`/boards/${board.id}`}
+              className="workspace-sidebar-link"
             >
-              {editingId === board.id ? (
-                <form
-                  onSubmit={(event) => rename(event, board.id)}
-                  className="board-tile-edit"
-                >
-                  <input
-                    value={editTitle}
-                    onChange={(event) => setEditTitle(event.target.value)}
-                    maxLength={255}
-                    autoFocus
-                    aria-label="Новое название доски"
-                  />
-                  <div>
-                    <button type="submit" disabled={busy}>
-                      Сохранить
-                    </button>
-                    <button type="button" onClick={() => setEditingId(null)}>
-                      Отмена
-                    </button>
-                  </div>
-                </form>
-              ) : (
-                <>
-                  <Link to={`/boards/${board.id}`} className="board-tile-title">
-                    {board.title}
-                  </Link>
-                  <div className="board-tile-actions">
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => {
-                        setEditingId(board.id)
-                        setEditTitle(board.title)
-                      }}
-                      aria-label={`Переименовать ${board.title}`}
-                    >
-                      ✎
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => remove(board)}
-                      aria-label={`Удалить ${board.title}`}
-                    >
-                      ×
-                    </button>
-                  </div>
-                </>
-              )}
-            </article>
+              <span className="workspace-sidebar-board-mark" />
+              <span>{board.title}</span>
+            </Link>
           ))}
-          <form onSubmit={create} className="new-board-tile">
-            <label htmlFor="new-board-title">Создать доску</label>
-            <input
-              id="new-board-title"
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              placeholder="Название доски"
-              maxLength={255}
-              required
-            />
-            <button type="submit" disabled={busy || !title.trim()}>
-              Создать
-            </button>
-          </form>
-        </div>
-      </section>
+        </aside>
+        <section className="workspace-content">
+          <div className="boards-heading">
+            <div>
+              <p>Рабочее пространство</p>
+              <h1>Ваши доски</h1>
+            </div>
+            <span className="boards-heading-count">
+              {boards.length} {boards.length === 1 ? 'доска' : 'досок'}
+            </span>
+          </div>
+          <section className="weather-widget" aria-label="Погода">
+            <form onSubmit={loadWeather}>
+              <label htmlFor="weather-city">Погода в городе</label>
+              <input
+                id="weather-city"
+                value={city}
+                onChange={(event) => setCity(event.target.value)}
+                minLength={2}
+                maxLength={80}
+                required
+              />
+              <button
+                type="submit"
+                disabled={weatherLoading || city.trim().length < 2}
+              >
+                {weatherLoading ? 'Загрузка…' : 'Показать'}
+              </button>
+            </form>
+            {weatherError && <p role="alert">{weatherError}</p>}
+            {weather && (
+              <p className="weather-result">
+                <strong>
+                  {weather.city}, {weather.country}
+                </strong>
+                <span>{weather.temperature_c.toFixed(1)} °C</span>
+                <span>Влажность {weather.humidity_percent}%</span>
+              </p>
+            )}
+          </section>
+          {error && (
+            <p role="alert" className="workspace-error">
+              {error}
+            </p>
+          )}
+          <div className="boards-grid">
+            {loading && <p>Загружаем доски…</p>}
+            {!loading && filteredBoards.length === 0 && (
+              <p className="boards-empty">
+                {search
+                  ? 'По запросу досок не найдено.'
+                  : 'Пока нет досок. Создайте первую, чтобы начать работу.'}
+              </p>
+            )}
+            {filteredBoards.map((board, index) => (
+              <article
+                key={board.id}
+                className={`board-tile board-tile-${index % 4}`}
+              >
+                {editingId === board.id ? (
+                  <form
+                    onSubmit={(event) => rename(event, board.id)}
+                    className="board-tile-edit"
+                  >
+                    <input
+                      value={editTitle}
+                      onChange={(event) => setEditTitle(event.target.value)}
+                      maxLength={255}
+                      autoFocus
+                      aria-label="Новое название доски"
+                    />
+                    <div>
+                      <button type="submit" disabled={busy}>
+                        Сохранить
+                      </button>
+                      <button type="button" onClick={() => setEditingId(null)}>
+                        Отмена
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <Link
+                      to={`/boards/${board.id}`}
+                      className="board-tile-title"
+                    >
+                      {board.title}
+                    </Link>
+                    <div className="board-tile-actions">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                          setEditingId(board.id)
+                          setEditTitle(board.title)
+                        }}
+                        aria-label={`Переименовать ${board.title}`}
+                      >
+                        ✎
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => remove(board)}
+                        aria-label={`Удалить ${board.title}`}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  </>
+                )}
+              </article>
+            ))}
+            <form onSubmit={create} className="new-board-tile">
+              <label htmlFor="new-board-title">Создать доску</label>
+              <input
+                id="new-board-title"
+                ref={newBoardInput}
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                placeholder="Название доски"
+                maxLength={255}
+                required
+              />
+              <button type="submit" disabled={busy || !title.trim()}>
+                Создать
+              </button>
+            </form>
+          </div>
+        </section>
+      </div>
     </main>
   )
 }

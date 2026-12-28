@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../../../entities/session'
 import { ApiError, type FieldErrors } from '../../../shared/api'
+import { Icon } from '../../../shared/ui/Icon'
+import { TrelloLogo } from '../../../shared/ui/TrelloLogo'
 
 export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const isRegister = mode === 'register'
@@ -14,6 +16,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+  const [showPassword, setShowPassword] = useState(false)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -40,25 +43,21 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   return (
     <main className="auth-screen">
       <div className="auth-card">
-        <div className="auth-brand" aria-label="Kanban">
-          <span className="auth-brand-mark" aria-hidden="true">
-            <i />
-            <i />
-          </span>
-          <span>Kanban</span>
-        </div>
+        <TrelloLogo link={false} />
         <h1 className="auth-heading">
-          {isRegister ? 'Создать аккаунт' : 'Войти в аккаунт'}
+          {isRegister ? 'Создать аккаунт Trello' : 'Войти в Trello'}
         </h1>
         <p className="auth-description">
           {isRegister
-            ? 'Создайте доску и организуйте работу команды.'
-            : 'Вернитесь к своим доскам и задачам.'}
+            ? 'Все ваши доски и задачи в одном месте.'
+            : 'Продолжите работу со своими досками.'}
         </p>
         <form onSubmit={submit} className="auth-form">
           {isRegister && (
             <label className="auth-field">
-              <span>Имя</span>
+              <span>
+                Имя <b>*</b>
+              </span>
               <input
                 autoComplete="name"
                 value={name}
@@ -73,13 +72,15 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             </label>
           )}
           <label className="auth-field">
-            <span>Электронная почта</span>
+            <span>
+              Электронная почта <b>*</b>
+            </span>
             <input
               type="email"
               autoComplete="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="name@example.com"
+              placeholder="Введите адрес почты"
               required
               maxLength={255}
             />
@@ -88,16 +89,30 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             )}
           </label>
           <label className="auth-field">
-            <span>Пароль</span>
-            <input
-              type="password"
-              autoComplete={isRegister ? 'new-password' : 'current-password'}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="Не меньше 8 символов"
-              required
-              minLength={isRegister ? 8 : undefined}
-            />
+            <span>
+              Пароль <b>*</b>
+            </span>
+            <span className="auth-input-wrap">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                autoComplete={isRegister ? 'new-password' : 'current-password'}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder={
+                  isRegister ? 'Не меньше 8 символов' : 'Введите пароль'
+                }
+                required
+                minLength={isRegister ? 8 : undefined}
+              />
+              <button
+                type="button"
+                className="auth-password-toggle"
+                onClick={() => setShowPassword((value) => !value)}
+                aria-label={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
+              >
+                <Icon name={showPassword ? 'eyeOff' : 'eye'} size={18} />
+              </button>
+            </span>
             {fieldErrors.password && (
               <small role="alert">{fieldErrors.password}</small>
             )}
@@ -121,6 +136,10 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             {isRegister ? 'Войти' : 'Зарегистрироваться'}
           </Link>
         </p>
+        <div className="auth-footer">
+          <span>Trello</span>
+          <p>Организуйте работу так, как удобно вам.</p>
+        </div>
       </div>
     </main>
   )
