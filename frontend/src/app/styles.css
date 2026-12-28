@@ -2,6 +2,10 @@
 @import 'tailwindcss';
 
 :root {
+  --color-sunshine: #ffd86b;
+  --color-pink: #ffb6d5;
+  --color-turquoise: #008f98;
+  --color-turquoise-dark: #00757d;
   font-family:
     'Noto Sans',
     -apple-system,
@@ -13,7 +17,7 @@
   font-size: 14px;
   line-height: 20px;
   color: #172b4d;
-  background: #f7f8fa;
+  background: #fff;
 }
 * {
   box-sizing: border-box;
@@ -39,11 +43,11 @@ a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid #388bff;
+  outline: 2px solid var(--color-turquoise);
   outline-offset: 2px;
 }
 a {
-  color: #0c66e4;
+  color: var(--color-turquoise-dark);
 }
 
 .trello-logo {
@@ -65,7 +69,7 @@ a {
   height: 29px;
   padding: 6px 5px;
   border-radius: 6px;
-  background: #0c66e4;
+  background: var(--color-turquoise);
 }
 .trello-logo-mark i {
   width: 7px;
@@ -83,7 +87,7 @@ a {
   place-items: center;
   padding: 24px;
   text-align: center;
-  background: #f7f8fa;
+  background: #fff;
 }
 .screen-message h1 {
   margin: 0;
@@ -98,12 +102,12 @@ a {
   display: grid;
   place-items: center;
   padding: 40px 16px;
-  background: #f7f8fa;
+  background: #f9fafc;
 }
 .auth-card {
   width: min(100%, 400px);
   padding: 34px 40px 27px;
-  border: 1px solid #f1f2f4;
+  border: 1px solid #f5dfb1;
   border-radius: 4px;
   background: #fff;
   box-shadow: 0 4px 18px #091e4217;
@@ -206,13 +210,13 @@ a {
   margin-top: 5px;
   border: 0;
   border-radius: 4px;
-  background: #0c66e4;
+  background: var(--color-turquoise);
   color: #fff;
   font-size: 13px;
   font-weight: 700;
 }
 .auth-submit:hover:not(:disabled) {
-  background: #0055cc;
+  background: var(--color-turquoise-dark);
 }
 .auth-submit:disabled {
   opacity: 0.6;
@@ -250,7 +254,7 @@ a {
   align-items: center;
   gap: 20px;
   padding: 0 18px;
-  border-bottom: 1px solid #dfe1e6;
+  border-bottom: 1px solid #e6e9ee;
   background: #fff;
   color: #172b4d;
 }
@@ -274,7 +278,7 @@ a {
 .app-header-grid:hover,
 .app-header-boards:hover,
 .app-header-logout:hover {
-  background: #f1f2f4;
+  background: #ffe8ac;
 }
 .app-header-boards {
   padding: 6px 9px;
@@ -297,8 +301,8 @@ a {
   color: #626f86;
 }
 .app-header-search:focus-within {
-  border-color: #0c66e4;
-  box-shadow: 0 0 0 1px #0c66e4;
+  border-color: var(--color-turquoise);
+  box-shadow: 0 0 0 1px var(--color-turquoise);
 }
 .app-header-search input {
   width: 100%;
@@ -327,12 +331,12 @@ a {
   border: 0;
   border-radius: 4px;
   padding: 0 12px;
-  background: #0c66e4;
-  color: #fff;
+  background: var(--color-sunshine);
+  color: #49320b;
   font-weight: 600;
 }
 .app-header-create:hover {
-  background: #0055cc;
+  background: #ffc94a;
 }
 .app-header-user {
   display: grid;
@@ -340,8 +344,8 @@ a {
   width: 29px;
   height: 29px;
   border-radius: 50%;
-  background: #f27452;
-  color: #fff;
+  background: var(--color-pink);
+  color: #57213d;
   font-size: 12px;
   font-weight: 700;
 }
@@ -358,7 +362,7 @@ a {
 
 .workspace-screen {
   min-height: 100vh;
-  background: #f7f8fa;
+  background: #fff;
 }
 .workspace-layout {
   display: flex;
@@ -368,15 +372,15 @@ a {
   flex: 0 0 245px;
   width: 245px;
   padding: 20px 10px;
-  border-right: 1px solid #dfe1e6;
-  background: #e9f2ff;
+  border-right: 1px solid #e6e9ee;
+  background: #fff;
 }
 .workspace-sidebar-title {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 0 12px 14px;
-  border-bottom: 1px solid #ccd8e9;
+  border-bottom: 1px solid #e6e9ee;
   font-weight: 700;
 }
 .workspace-sidebar-heading {
@@ -399,10 +403,10 @@ a {
 }
 .workspace-sidebar-link:hover,
 .workspace-sidebar-link.active {
-  background: #cce0ff;
+  background: #ffd5e7;
 }
 .workspace-sidebar-link.active {
-  color: #0c66e4;
+  color: #7d315a;
   font-weight: 700;
 }
 .workspace-sidebar-link span {
@@ -415,7 +419,7 @@ a {
   width: 18px;
   height: 18px;
   border-radius: 3px;
-  background: #007e8a;
+  background: var(--color-turquoise);
 }
 .workspace-content {
   flex: 1;
@@ -449,7 +453,7 @@ a {
 }
 .weather-widget {
   margin-bottom: 27px;
-  border: 1px solid #dfe1e6;
+  border: 1px solid #f2d8e2;
   border-radius: 8px;
   padding: 15px 18px;
   background: #fff;
@@ -477,7 +481,7 @@ a {
   border: 0;
   border-radius: 4px;
   padding: 0 12px;
-  background: #0c66e4;
+  background: var(--color-turquoise);
   color: #fff;
   font-weight: 600;
 }
@@ -513,17 +517,22 @@ a {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: #007e8a;
+  background: #008f98;
   color: #fff;
 }
 .board-tile-1 {
-  background: #0c66e4;
+  background: #c84b75;
 }
 .board-tile-2 {
-  background: #7654ad;
+  background: #c95d27;
 }
 .board-tile-3 {
-  background: #a63d66;
+  background: var(--color-sunshine);
+  color: #49320b;
+}
+.board-tile-3 .board-tile-title,
+.board-tile-3 .board-tile-actions button {
+  color: #49320b;
 }
 .board-tile-title {
   display: block;
@@ -572,7 +581,7 @@ a {
   border: 0;
   border-radius: 3px;
   padding: 6px 9px;
-  background: #0c66e4;
+  background: var(--color-turquoise);
   color: #fff;
   font-size: 12px;
   font-weight: 700;
@@ -584,7 +593,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 9px;
-  border: 1px solid #dfe1e6;
+  border: 1px solid #e6e9ee;
   background: #fff;
 }
 .new-board-tile label {
