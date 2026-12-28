@@ -2,7 +2,7 @@
 
 Проект развивается по заданиям курса: backend расположен в `backend/`, frontend — в `frontend/`. Исходное Docker-окружение и стек мониторинга взяты из учебного репозитория `romicharroyo/local_zoo_for_vyatgu`.
 
-Приложение использует Eloquent, Monolog, миграции и зашифрованный файловый конфиг. `GET /` возвращает статус API; регистрация, вход и сессии доступны через `/api/*`. Доски и интерфейс добавляются следующими учебными этапами.
+Приложение использует Eloquent, Monolog, миграции и зашифрованный файловый конфиг. `GET /` возвращает статус API; регистрация, вход и сессии доступны через `/api/*`. React SPA уже содержит страницы входа и регистрации; работа с досками добавляется следующим учебным этапом.
 
 Простой стек для практики Docker Compose: nginx как веб-сервер и
 реверс-прокси к php-fpm 8.5 (чистый PHP, без фреймворков), PostgreSQL 18
@@ -12,6 +12,7 @@
 
 ```bash
 make init && make up && make composer && make config-init && make migrate
+cd frontend && npm ci && npm run dev
 ```
 
 - `make init` создаёт `.env` из `.env.example`, генерирует пароль БД и ключ шифрования и подставляет UID/GID
@@ -21,6 +22,7 @@ make init && make up && make composer && make config-init && make migrate
 - `make composer` ставит зависимости приложения в `backend/vendor/`.
 - `make config-init` записывает параметры БД и её пароль в `backend/config/local.php`; пароль шифруется AES-256-GCM ключом `APP_KEY` из `.env`. Этот локальный файл исключён из Git. После смены пароля БД или ключа повторите команду.
 - `make migrate` создаёт таблицы `users`, `boards`, `columns`, `cards`.
+- `npm run dev` запускает SPA на `http://127.0.0.1:5173/`; Vite проксирует `/api/*` к PHP на порту 8080.
 
 Конфиг разделён по `APP_ENV=dev|test|prod`. Для другого окружения задайте собственный набор значений через `make config-init`; приложение не переходит к незашифрованным переменным БД при ошибке расшифровки. Консольные команды `php bin/config.php encrypt` и `decrypt` читают значение из stdin; запускайте их внутри PHP-контейнера, где доступен `APP_KEY`.
 
@@ -32,6 +34,13 @@ make init && make up && make composer && make config-init && make migrate
   (логин/пароль/база — из `.env`), либо `make psql` для консоли.
 
 Остальные команды — в `make help`.
+
+Frontend использует React, TypeScript, React Router и Tailwind CSS. Команды
+`npm run build`, `npm run lint` и `npm run format:check` выполняются в
+`frontend/`; линтер проверяет oxlint и структуру Steiger. `AuthProvider`
+восстанавливает пользователя через `/api/users/me` после обновления страницы,
+а закрытые маршруты ждут результата этой проверки. Один API-клиент отправляет
+cookie и CSRF-токен и показывает ошибки сервера в формах.
 
 ## Сессии и задачи по расписанию
 
