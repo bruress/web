@@ -1132,8 +1132,8 @@
     {
       "type": "stat",
       "id": 19,
-      "title": "Записей создано за период",
-      "description": "sum(increase(app_notes_created_total[$__range])) — за выбранный в Grafana интервал. increase() экстраполирует значение на края окна, поэтому без округления получались бы дробные «23.4 записи». Обнуление счётчика при рестарте php increase() переживает корректно.",
+      "title": "Карточек создано за период",
+      "description": "Число карточек, созданных пользователями за выбранный период. Счётчик обновляется при успешном POST /api/boards/{boardId}/cards.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1185,8 +1185,8 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "sum(increase(app_notes_created_total[$__range])) or vector(0)",
-          "legendFormat": "записей",
+          "expr": "sum(increase(app_cards_created_total[$__range])) or vector(0)",
+          "legendFormat": "карточек",
           "range": false,
           "instant": true
         }
@@ -1195,8 +1195,8 @@
     {
       "type": "timeseries",
       "id": 20,
-      "title": "Записей в минуту",
-      "description": "Бизнес-метрика отвечает на вопрос «сервис делает то, ради чего существует?». Технически всё может быть зелёным, а записи — перестать создаваться.",
+      "title": "Карточек в минуту",
+      "description": "Бизнес-метрика активности: сколько задач пользователи добавляют на доски.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1246,8 +1246,93 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "sum(rate(app_notes_created_total[$__rate_interval])) * 60",
-          "legendFormat": "записей/мин",
+          "expr": "sum(rate(app_cards_created_total[$__rate_interval])) * 60",
+          "legendFormat": "карточек/мин",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "id": 22,
+      "title": "Безопасность входа",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 63,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "id": 23,
+      "title": "Неуспешные входы",
+      "description": "Общий счётчик и прирост за 5 минут для входов с неверным паролем или неизвестным email.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 64,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "sum(app_invalid_logins_total) or vector(0)",
+          "legendFormat": "всего",
+          "range": true,
+          "instant": false
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "sum(increase(app_invalid_logins_total[5m])) or vector(0)",
+          "legendFormat": "за 5 минут",
           "range": true,
           "instant": false
         }

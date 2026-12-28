@@ -53,6 +53,18 @@ groups:
 
   - name: application
     rules:
+      # Ошибки входа — пользовательская проблема, которую не показывают health
+      # и доля 5xx: неверные учётные данные возвращают ожидаемый 401.
+      - alert: InvalidLoginsSpike
+        expr: sum(increase(app_invalid_logins_total[5m])) > 10
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Больше 10 неуспешных входов за 5 минут"
+          description: "Проверьте журнал авторизации и возможный перебор паролей. Значение: {{ $value }}."
+          runbook_url: "https://github.com/bruress/web/blob/main/docs/runbooks/InvalidLoginsSpike.md"
+
       # Доля 5xx, а не количество: 10 ошибок в минуту при 20 запросах и при
       # 20 000 — это разные ситуации. Второе условие (and ...) — минимальный трафик:
       # иначе ночью одна ошибка из двух запросов дала бы «50% ошибок» и ложную тревогу.

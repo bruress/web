@@ -300,7 +300,9 @@ Datasource и дашборды подключаются через provisioning 
 выполняется перед каждым скриптом и в конце запроса пишет в APCu
 `http_requests_total{method,route,status}` и гистограмму
 `http_request_duration_seconds{method,route}`. Бизнес-метрика
-`app_notes_created_total` считается в `index.php`. Без мониторинга всё это
+`app_cards_created_total` увеличивается при создании карточки, а
+`app_invalid_logins_total` — при входе с неверным паролем или неизвестным
+email. Без мониторинга всё это
 выключено, `App\Metrics` превращается в no-op.
 
 - Метрики отдаёт `/metrics.php`, но только через внутренний порт nginx 8081
@@ -311,6 +313,36 @@ Datasource и дашборды подключаются через provisioning 
   (query string, id) взрывают кардинальность Prometheus.
 - Счётчики живут в памяти APCu и обнуляются при рестарте php — это нормально,
   `rate()`/`increase()` в Prometheus корректно обрабатывают сброс счётчика.
+
+### Добавленная метрика: неуспешные входы
+
+Prometheus опрашивает `prometheus`, `nginx`, `php-fpm`, `postgres`, `app`,
+`alertmanager`, `blackbox-exporter`, две blackbox-пробы и необязательный
+`cadvisor`. Основной дашборд «Обзор сервиса» показывает доступность,
+HTTP rate/errors/duration, пул PHP, PostgreSQL, алерты и создание карточек.
+Готовые правила отслеживают недоступные цели, неудачные пробы, долю 5xx,
+задержку, насыщение PHP и проблемы PostgreSQL.
+
+Пробел: серия входов с неверным паролем возвращает ожидаемый `401`, поэтому
+health-check успешен и алерт по 5xx молчит. Счётчик
+`app_invalid_logins_total` закрывает этот пробел без меток email/IP и
+выведен в панель «Неуспешные входы» (общий счётчик и прирост за 5 минут). При более 10 таких входах за
+5 минут в течение ещё одной минуты срабатывает `InvalidLoginsSpike`.
+
+Проверка:
+
+```bash
+make mon-up
+curl -sS -X POST http://127.0.0.1:8080/api/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"nobody@example.test","password":"wrong-password"}'
+docker compose exec nginx curl -s http://localhost:8081/metrics.php | grep app_invalid_logins_total
+```
+
+После запроса счётчик увеличится на `1`. Через один интервал опроса
+(по умолчанию 15 секунд) он появится в Prometheus и общая линия на дашборде Grafana
+`http://127.0.0.1:3000/d/service-overview/`. Повторите запрос 11 раз, чтобы
+увидеть рост панели; для алерта условие должно сохраняться минуту.
 
 Демо-эндпоинты для экспериментов (работают и без мониторинга):
 

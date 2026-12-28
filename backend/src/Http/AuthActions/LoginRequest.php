@@ -12,6 +12,7 @@ use App\Http\Response;
 use App\Http\Validators\Email;
 use App\Http\Validators\RequiredString;
 use App\Models\User;
+use App\Metrics;
 use App\Session\Auth;
 use App\Session\Csrf;
 use App\Session\Store;
@@ -37,6 +38,7 @@ final class LoginRequest extends ActionRequest
     {
         $user = User::query()->where('email', strtolower(trim($values['email'])))->first();
         if ($user === null || !password_verify($values['password'], $user->password_hash)) {
+            Metrics::invalidLogin();
             throw new HttpException(401, ['message' => 'Invalid email or password']);
         }
         $token = $this->store->issue((int) $user->id);

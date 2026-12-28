@@ -10,6 +10,7 @@ use App\Http\Validators\PositiveInteger;
 use App\Models\Board;
 use App\Models\BoardColumn;
 use App\Models\Card;
+use App\Metrics;
 use App\Session\Context;
 
 final class CardController extends AuthorizedController
@@ -31,7 +32,7 @@ final class CardController extends AuthorizedController
 
     public function create(Request $request): Response
     {
-        return $this->withUser($request, true, function (Context $context) use ($request): Response {
+        $response = $this->withUser($request, true, function (Context $context) use ($request): Response {
             $board = $this->board($context, $this->id($request, 'boardId'), true);
             $columnId = $this->columnId($request);
             $this->assertColumn($board, $columnId);
@@ -47,6 +48,8 @@ final class CardController extends AuthorizedController
             ]);
             return new Response(201, ['card' => self::format($card)]);
         });
+        Metrics::cardCreated();
+        return $response;
     }
 
     public function show(Request $request): Response
