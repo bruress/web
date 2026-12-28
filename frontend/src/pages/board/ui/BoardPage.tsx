@@ -1,6 +1,11 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type DragEvent, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { boardApi, type Board, type BoardColumn } from '../../../entities/board'
+import {
+  boardApi,
+  type Board,
+  type BoardColumn,
+  type Card,
+} from '../../../entities/board'
 import { useAuth } from '../../../entities/session'
 import { ApiError } from '../../../shared/api'
 import './BoardPage.css'
@@ -12,6 +17,7 @@ export function BoardPage() {
   const { user, logout } = useAuth()
   const [board, setBoard] = useState<Board | null>(null)
   const [columns, setColumns] = useState<BoardColumn[]>([])
+  const [cards, setCards] = useState<Card[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -22,6 +28,13 @@ export function BoardPage() {
   const [columnMenu, setColumnMenu] = useState<number | null>(null)
   const [editingColumn, setEditingColumn] = useState<number | null>(null)
   const [columnTitle, setColumnTitle] = useState('')
+  const [addingTo, setAddingTo] = useState<number | null>(null)
+  const [newCardTitle, setNewCardTitle] = useState('')
+  const [newCardContent, setNewCardContent] = useState('')
+  const [selectedCard, setSelectedCard] = useState<Card | null>(null)
+  const [cardTitle, setCardTitle] = useState('')
+  const [cardContent, setCardContent] = useState('')
+  const [cardColumnId, setCardColumnId] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -30,12 +43,17 @@ export function BoardPage() {
       setLoading(false)
       return
     }
-    Promise.all([boardApi.get(boardId), boardApi.columns(boardId)])
-      .then(([loadedBoard, loadedColumns]) => {
+    Promise.all([
+      boardApi.get(boardId),
+      boardApi.columns(boardId),
+      boardApi.cards(boardId),
+    ])
+      .then(([loadedBoard, loadedColumns, loadedCards]) => {
         if (!active) return
         setBoard(loadedBoard)
         setBoardTitle(loadedBoard.title)
         setColumns(loadedColumns)
+        setCards(loadedCards)
       })
       .catch((reason: unknown) => {
         if (active)
@@ -126,6 +144,9 @@ export function BoardPage() {
     await run(async () => {
       await boardApi.deleteColumn(boardId, column.id)
       setColumns(await boardApi.columns(boardId))
+      setCards((current) =>
+        current.filter((card) => card.column_id !== column.id),
+      )
       setColumnMenu(null)
     })
   }
@@ -134,6 +155,71 @@ export function BoardPage() {
     await run(async () => {
       setColumns(await boardApi.moveColumn(boardId, columnId, direction))
       setColumnMenu(null)
+    })
+  }
+
+  async function createCard(
+    event: FormEvent<HTMLFormElement>,
+    columnId: number,
+  ) {
+    event.preventDefault()
+    if (!newCardTitle.trim()) return
+    await run(async () => {
+      const card = await boardApi.createCard(
+        boardId,
+        columnId,
+        newCardTitle.trim(),
+        newCardContent.trim() || null,
+      )
+      setCards((current) => [...current, card])
+      setNewCardTitle('')
+      setNewCardContent('')
+      setAddingTo(null)
+    })
+  }
+
+  function openCard(card: Card) {
+    setSelectedCard(card)
+    setCardTitle(card.title)
+    setCardContent(card.content ?? '')
+    setCardColumnId(card.column_id)
+  }
+
+  async function saveCard(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!selectedCard) return
+    await run(async () => {
+      await boardApi.updateCard(boardId, selectedCard.id, {
+        title: cardTitle.trim(),
+        content: cardContent.trim() || null,
+        column_id: cardColumnId,
+      })
+      setCards(await boardApi.cards(boardId))
+      setSelectedCard(null)
+    })
+  }
+
+  async function removeCard() {
+    if (
+      !selectedCard ||
+      !window.confirm(`Удалить карточку «${selectedCard.title}»?`)
+    )
+      return
+    await run(async () => {
+      await boardApi.deleteCard(boardId, selectedCard.id)
+      setCards(await boardApi.cards(boardId))
+      setSelectedCard(null)
+    })
+  }
+
+  async function dropCard(event: DragEvent<HTMLDivElement>, columnId: number) {
+    event.preventDefault()
+    const cardId = Number(event.dataTransfer.getData('text/plain'))
+    const card = cards.find((item) => item.id === cardId)
+    if (!card || card.column_id === columnId) return
+    await run(async () => {
+      await boardApi.updateCard(boardId, cardId, { column_id: columnId })
+      setCards(await boardApi.cards(boardId))
     })
   }
 
@@ -330,7 +416,88 @@ export function BoardPage() {
               <div
                 className="trello-list-content"
                 aria-label={`Карточки колонки ${column.title}`}
-              />
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={(event) => dropCard(event, column.id)}
+              >
+                {cards
+                  .filter((card) => card.column_id === column.id)
+                  .map((card) => (
+                    <button
+                      type="button"
+                      key={card.id}
+                      className="trello-card"
+                      draggable
+                      onDragStart={(event) =>
+                        event.dataTransfer.setData(
+                          'text/plain',
+                          String(card.id),
+                        )
+                      }
+                      onClick={() => openCard(card)}
+                      aria-label={`Открыть карточку ${card.title}`}
+                    >
+                      <span className="trello-card-title">{card.title}</span>
+                      {card.content && (
+                        <span className="trello-card-description">
+                          {card.content}
+                        </span>
+                      )}
+                      <span className="trello-card-meta" aria-hidden="true">
+                        ☰
+                      </span>
+                    </button>
+                  ))}
+                {addingTo === column.id ? (
+                  <form
+                    onSubmit={(event) => createCard(event, column.id)}
+                    className="trello-card-form"
+                  >
+                    <textarea
+                      value={newCardTitle}
+                      onChange={(event) => setNewCardTitle(event.target.value)}
+                      placeholder="Название карточки"
+                      maxLength={255}
+                      required
+                      autoFocus
+                    />
+                    <textarea
+                      value={newCardContent}
+                      onChange={(event) =>
+                        setNewCardContent(event.target.value)
+                      }
+                      placeholder="Описание (необязательно)"
+                      maxLength={10000}
+                    />
+                    <div>
+                      <button
+                        type="submit"
+                        disabled={busy || !newCardTitle.trim()}
+                      >
+                        Добавить карточку
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setAddingTo(null)}
+                        aria-label="Отмена"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <button
+                    type="button"
+                    className="trello-add-card"
+                    onClick={() => {
+                      setAddingTo(column.id)
+                      setNewCardTitle('')
+                      setNewCardContent('')
+                    }}
+                  >
+                    ＋ Add another card
+                  </button>
+                )}
+              </div>
             </section>
           ))}
           <form onSubmit={createColumn} className="trello-add-list">
@@ -352,6 +519,74 @@ export function BoardPage() {
         <div className="trello-loading">
           <p>Доска недоступна.</p>
           <Link to="/boards">Вернуться к доскам</Link>
+        </div>
+      )}
+      {selectedCard && (
+        <div
+          className="trello-modal-backdrop"
+          role="presentation"
+          onClick={() => setSelectedCard(null)}
+        >
+          <div
+            className="trello-card-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Редактировать карточку"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="trello-modal-close"
+              onClick={() => setSelectedCard(null)}
+              aria-label="Закрыть"
+            >
+              ×
+            </button>
+            <form onSubmit={saveCard}>
+              <label>
+                Название
+                <input
+                  value={cardTitle}
+                  onChange={(event) => setCardTitle(event.target.value)}
+                  maxLength={255}
+                  required
+                  autoFocus
+                />
+              </label>
+              <label>
+                Описание
+                <textarea
+                  value={cardContent}
+                  onChange={(event) => setCardContent(event.target.value)}
+                  maxLength={10000}
+                  rows={5}
+                />
+              </label>
+              <label>
+                Колонка
+                <select
+                  value={cardColumnId}
+                  onChange={(event) =>
+                    setCardColumnId(Number(event.target.value))
+                  }
+                >
+                  {columns.map((column) => (
+                    <option key={column.id} value={column.id}>
+                      {column.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="trello-modal-actions">
+                <button type="submit" disabled={busy || !cardTitle.trim()}>
+                  Сохранить
+                </button>
+                <button type="button" onClick={removeCard} disabled={busy}>
+                  Удалить
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </main>
