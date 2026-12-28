@@ -9,6 +9,6 @@ final class RootController extends Controller
 {
     public function index(Request $request): Response
     {
-        return new Response(200, ['service' => 'kanban-api', 'users_count' => User::query()->count()]);
+        return new Response(200, ['service' => 'trello-api', 'users_count' => User::query()->count()]);
     }
 }

@@ -13,8 +13,8 @@ if [ "${#APP_KEY}" -ne 64 ]; then
     exit 1
 fi
 
-printf 'export APP_ENV=%s\nexport APP_KEY=%s\n' "$APP_ENV" "$APP_KEY" > /run/kanban-cron.env
-chmod 0600 /run/kanban-cron.env
+printf 'export APP_ENV=%s\nexport APP_KEY=%s\n' "$APP_ENV" "$APP_KEY" > /run/trello-cron.env
+chmod 0600 /run/trello-cron.env
 
 # The first setup writes this ignored file after Composer dependencies are installed.
 while [ ! -f /var/www/html/config/local.php ]; do

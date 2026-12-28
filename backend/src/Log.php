@@ -33,7 +33,7 @@ final class Log
         }
         $handler = new StreamHandler('php://stderr');
         $handler->setFormatter(new JsonFormatter());
-        $logger = new Logger('kanban');
+        $logger = new Logger('trello');
         $logger->pushHandler($handler);
         return self::$logger = $logger;
     }

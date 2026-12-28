@@ -91,7 +91,7 @@ services:
 
   cron:
     image: ${DOCKERHUB_NAMESPACE}/devops-course-php:${IMAGE_TAG}
-    entrypoint: ["/usr/local/bin/kanban-cron-entrypoint"]
+    entrypoint: ["/usr/local/bin/trello-cron-entrypoint"]
     volumes:
       - ./backend:/var/www/html:ro
       - ./docker/php/php.ini:/usr/local/etc/php/conf.d/zz-custom.ini:ro

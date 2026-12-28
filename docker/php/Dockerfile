@@ -48,10 +48,10 @@ RUN groupmod -o -g "${GID}" www-data \
 # Отдельный контейнер cron использует тот же PHP-образ и локальный код.
 RUN apt-get update && apt-get install -y --no-install-recommends cron \
     && rm -rf /var/lib/apt/lists/*
-COPY kanban.cron /etc/cron.d/kanban
-COPY cron-entrypoint.sh /usr/local/bin/kanban-cron-entrypoint
-RUN chmod 0644 /etc/cron.d/kanban \
-    && chmod 0755 /usr/local/bin/kanban-cron-entrypoint
+COPY trello.cron /etc/cron.d/trello
+COPY cron-entrypoint.sh /usr/local/bin/trello-cron-entrypoint
+RUN chmod 0644 /etc/cron.d/trello \
+    && chmod 0755 /usr/local/bin/trello-cron-entrypoint
 
 # Код не копируем — он приезжает bind mount'ом из ./backend в compose.yaml
 WORKDIR /var/www/html

@@ -33,7 +33,7 @@ final class CurlHttpClient implements HttpClient
             CURLOPT_CONNECTTIMEOUT => 2,
             CURLOPT_TIMEOUT => 5,
             CURLOPT_CUSTOMREQUEST => $method,
-            CURLOPT_USERAGENT => 'kanban-vyatsu/1.0',
+            CURLOPT_USERAGENT => 'trello-vyatsu/1.0',
             CURLOPT_WRITEFUNCTION => static function (CurlHandle $curl, string $chunk) use (&$body): int {
                 if (strlen($body) + strlen($chunk) > 262144) {
                     return 0;

@@ -11,7 +11,7 @@ use Throwable;
 
 final class Store
 {
-    public const COOKIE_NAME = 'kanban_session';
+    public const COOKIE_NAME = 'trello_session';
     public const TTL_SECONDS = 604800;
 
     public function issue(int $userId): string
